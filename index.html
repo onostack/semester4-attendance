@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#172554"><title>Semester 4 Attendance Tracker · A1</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#172033;--muted:#687386;--line:#e3e8f0;--blue:#2457d6;--green:#16834b;--red:#b54736;--amber:#a66a09}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:#172554;color:white;padding:22px 16px 20px}header .wrap,main{max-width:900px;margin:auto}header h1{font-size:23px;margin:0 0 5px}header p{margin:0;color:#dbeafe;font-size:13px}
+main{padding:15px;display:grid;gap:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:15px;box-shadow:0 2px 8px #15213a0a}
+h2{font-size:17px;margin:0 0 12px}.muted{color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:#f7f9fd;border-radius:11px;padding:12px}.stat b{font-size:23px;display:block}.stat span{font-size:12px;color:var(--muted)}
+.bar{height:9px;background:#e8edf5;border-radius:20px;overflow:hidden;margin:12px 0 5px}.bar i{display:block;height:100%;background:var(--green);width:0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.subject{border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0}.subject .bar{margin:9px 0}.subject small{color:var(--muted)}
+button,select,input{font:inherit}button{border:1px solid var(--line);background:white;border-radius:9px;padding:9px 12px;cursor:pointer;font-weight:600}button:focus,input:focus,select:focus{outline:2px solid #91b4ff;outline-offset:1px}.primary{background:var(--blue);color:white;border-color:var(--blue)}.yes{background:var(--green);color:white;border-color:var(--green)}.no{background:var(--red);color:white;border-color:var(--red)}.actions{display:flex;gap:7px;flex-wrap:wrap}
+label{font-size:13px;color:var(--muted);display:block}input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--ink);margin-top:5px}
+.formgrid{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:10px;margin-bottom:10px}
+.daytabs{display:flex;gap:6px;overflow:auto;padding-bottom:5px}.daytabs button{white-space:nowrap}.daytabs .chosen{background:#eaf0ff;border-color:#9bb5ff;color:#1e40af}
+.slot{border:1px solid var(--line);border-radius:11px;padding:11px;margin:8px 0}.slot .time{font-size:12px;color:var(--muted)}.slot .sub{font-weight:650;margin:3px 0 8px}.slot.done{background:#f1faf5;border-color:#b6e1c7}.slot.abs{background:#fff6f4;border-color:#f0c4bc}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{text-align:left;padding:9px 5px;border-bottom:1px solid var(--line)}th{color:var(--muted)}
+.note{font-size:12px;color:var(--muted);line-height:1.5}.warn{color:var(--amber)}.good{color:var(--green)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}.mini{background:#f7f9fd;border:1px solid var(--line);border-radius:10px;padding:10px}.mini b{display:block;margin-bottom:4px}.mini .big{font-size:19px;font-weight:750}
+@media(max-width:560px){.stats{grid-template-columns:repeat(3,1fr)}.stat{padding:9px}.stat b{font-size:20px}.formgrid{grid-template-columns:1fr 1fr}.formgrid label:first-child{grid-column:1/-1}header h1{font-size:21px}.split{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header><div class="wrap"><h1>Semester 4 Attendance Tracker</h1><p>SE Computer Engineering · A1 Batch · MMIT Lohgaon · Timetable effective 21 Dec 2026</p></div></header>
+<main>
+<section class="card">
+ <div class="row"><h2>Attendance overview</h2><span class="muted" id="targetLabel">Target: 75%</span></div>
+ <div class="stats"><div class="stat"><b id="overall">0%</b><span>Overall attendance</span></div><div class="stat"><b id="attended">0</b><span>Sessions attended</span></div><div class="stat"><b id="conducted">0</b><span>Sessions recorded</span></div></div>
+ <div class="bar"><i id="overallBar"></i></div><div class="note" id="overallMsg">Record your first class to begin tracking.</div>
+</section>
+<section class="card">
+ <h2>Today's A1 timetable</h2>
+ <div class="daytabs" id="days"></div><div id="schedule"></div>
+ <p class="note">One tap records one scheduled session. A 2-hour practical counts as 1 practical session; a 1-hour lecture or practical also counts as 1 session.</p>
+</section>
+<section class="card">
+ <h2>Record a class manually</h2>
+ <div class="formgrid">
+  <label>Subject<select id="subject"></select></label>
+  <label>Date<input type="date" id="date" min="2026-12-21"></label>
+  <label>Class type<select id="type"><option>Lecture</option><option>Practical</option><option>Tutorial</option></select></label>
+ </div>
+ <div class="formgrid">
+  <label>Period / time<input id="period" placeholder="e.g. 08:30–09:30"></label>
+  <label>Number of sessions<input type="number" id="qty" min="1" max="8" value="1"></label>
+  <label>&nbsp;<button class="primary" id="addPresent" style="width:100%;margin-top:5px">Present</button></label>
+ </div>
+ <div class="actions"><button class="no" id="addAbsent">Mark absent</button></div><p class="note" id="formMsg" aria-live="polite"></p>
+</section>
+<section class="card"><div class="row"><h2>Subject-wise report</h2><select id="filter" style="width:auto"><option value="all">All subjects</option><option value="low">Below 75%</option><option value="ok">75% and above</option></select></div><div id="reports"></div></section>
+<section class="card"><div class="row"><h2>Recent records</h2><button id="csv">Export CSV</button></div><div id="history"></div><div class="actions" style="margin-top:12px"><button id="backup">Download backup</button><button id="restore">Restore backup</button><input id="backupFile" type="file" accept=".json,application/json" hidden></div><p class="note">Records are stored in this browser on this device. Export CSV or download a backup regularly. Clearing browser data may erase locally saved records.</p></section>
+<section class="card"><h2>Attendance calculator</h2>
+ <div class="formgrid">
+  <label>Subject<select id="calcSubject"></select></label>
+  <label>Class type<select id="calcType"><option value="Lecture">Lecture</option><option value="Practical">Practical</option><option value="Tutorial">Tutorial</option><option value="All">All class types</option></select></label>
+  <label>Extra classes you plan to attend<input type="number" id="future" min="0" value="0"></label>
+ </div>
+ <button class="primary" id="calculate">Calculate attendance and allowed absences</button>
+ <div id="calcResult" class="note" style="margin-top:12px">Choose a subject and class type to see how many future classes you can miss while staying at or above 75%.</div>
+</section>
+</main>
+<script>
+(()=>{
+const subjects=['Database Management System (DBMS)','Discrete Mathematics (DM)','Computer Organization and Microprocessor (COM)','Internet of Things (IoT)','Open Elective II – Financial Management','Environmental Studies (ES)','Database Management Laboratory (DBMSL)','Microprocessor Laboratory (MPL)','Web Development Laboratory (WDL)','Engineering Product Design (EPD)','Modern Indian Languages – Marathi (MIL)'];
+const short=['DBMS','DM','COM','IoT','Open Elective II','ES','DBMSL','MPL','WDL','EPD','MIL'];
+const days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+// Each timetable slot is one attendance session, including 2-hour practicals.
+const slots={
+Monday:[['08:30–10:30','MPL','Practical',1],['10:45–11:45','IoT','Lecture',1],['11:45–12:45','DBMS','Lecture',1],['13:30–15:30','DBMSL','Practical',1]],
+Tuesday:[['08:30–10:30','WDL','Practical',1],['10:45–11:45','DBMS','Lecture',1],['11:45–12:45','ES','Lecture',1],['13:30–14:30','DM','Lecture',1]],
+Wednesday:[['08:30–10:30','WDL','Practical',1],['10:45–11:45','IoT','Lecture',1],['11:45–12:45','DM','Lecture',1],['13:30–15:30','MIL','Practical',1]],
+Thursday:[['08:30–09:30','DBMS','Lecture',1],['09:30–10:30','Open Elective II','Lecture',1],['10:45–11:45','EPD','Practical',1],['11:45–12:45','MIL','Practical',1],['13:30–14:30','ES','Lecture',1],['14:30–15:30','COM','Lecture',1]],
+Friday:[['09:30–10:30','COM','Lecture',1],['10:45–11:45','EPD','Practical',1],['11:45–12:45','MIL','Practical',1],['13:30–14:30','DM','Lecture',1],['14:30–15:30','Open Elective II','Lecture',1]],
+Saturday:[]
+};
+const key='mmit_sem4_a1_attendance_v2';
+const SCHEMA=3,schemaKey=key+'_schema',backupKey=key+'_backup_before_v3',corruptKey=key+'_corrupt_backup',restoreKey=key+'_backup_before_restore';
+const START='2026-12-21',TYPES=['Lecture','Practical','Tutorial'];
+const monthNames=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],dayNames=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const fmtDate=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>fmtDate(new Date());
+const subjectIndex=name=>short.indexOf(name);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function prettyDate(iso){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso));if(!m)return String(iso);const d=new Date(+m[1],+m[2]-1,+m[3]);return dayNames[d.getDay()]+' '+d.getDate()+' '+monthNames[d.getMonth()]+' '+d.getFullYear()}
+// Date of the selected weekday: today if it is today, otherwise its most recent occurrence on or before today.
+function dateForDay(day){
+ const now=new Date(),todayIdx=(now.getDay()+6)%7,target=days.indexOf(day);
+ if(target<0)return today();
+ const back=(todayIdx-target+7)%7;
+ return fmtDate(new Date(now.getFullYear(),now.getMonth(),now.getDate()-back));
+}
+// ---- Session counting -------------------------------------------------------
+function periodMinutes(p){
+ const m=String(p||'').match(/(\d{1,2})[:.](\d{2})\s*(?:[–—−-]|to|until)\s*(\d{1,2})[:.](\d{2})/i);
+ if(!m)return null;
+ if(+m[1]>23||+m[3]>23||+m[2]>59||+m[4]>59)return null;
+ const s=+m[1]*60+ +m[2];let e=+m[3]*60+ +m[4];
+ if(e<=s)e+=12*60;
+ return e-s;
+}
+// A single 2-hour practical block is ONE attendance session.
+function isTwoHourPractical(type,period){if(type!=='Practical')return false;const m=periodMinutes(period);return m!==null&&m>=90&&m<=150}
+function sess(r){
+ if(isTwoHourPractical(r.type||'Lecture',r.period))return 1;
+ const q=Math.floor(Number(r.qty));return q>=1?q:1;
+}
+// ---- Storage + safe migration -----------------------------------------------
+function subjectFrom(v){
+ if(Number.isInteger(v)&&v>=0&&v<subjects.length)return v;
+ if(typeof v==='string'&&v.trim()!==''){
+  const n=Number(v);if(Number.isInteger(n)&&n>=0&&n<subjects.length)return n;
+  let i=subjects.indexOf(v.trim());if(i<0)i=short.indexOf(v.trim());if(i>=0)return i;
+ }
+ return -1;
+}
+function typeFrom(v){const t=String(v==null||v===''?'Lecture':v).trim().toLowerCase();return TYPES.find(x=>x.toLowerCase()===t)||null}
+function normalizeRecord(r){
+ if(!r||typeof r!=='object'||Array.isArray(r))return null;
+ const out=Object.assign({},r);let fixed=false;
+ const si=subjectFrom(r.subject);if(si>=0)out.subject=si;
+ out.type=typeFrom(r.type)||'Lecture';
+ let q=Math.floor(Number(r.qty));if(!(q>=1))q=1;out.qty=q;
+ const pv=r.present;out.present=typeof pv==='string'?['true','1','present','yes','p'].includes(pv.trim().toLowerCase()):!!pv;
+ out.date=String(r.date==null?'':r.date);out.period=String(r.period==null?'':r.period);
+ if(out.id==null)out.id=Date.now()+Math.random();
+ if(!(Number(r.v)>=SCHEMA)){
+  if(isTwoHourPractical(out.type,out.period)&&out.qty!==1){out.origQty=out.qty;out.qty=1;fixed=true}
+  out.v=SCHEMA;
+ }
+ return{rec:out,fixed};
+}
+function readList(k){
+ let raw=null;
+ try{raw=localStorage.getItem(k)}catch(e){return{raw:null,list:null,bad:false}}
+ if(raw===null)return{raw:null,list:null,bad:false};
+ try{const p=JSON.parse(raw);return Array.isArray(p)?{raw,list:p,bad:false}:{raw,list:null,bad:true}}catch(e){return{raw,list:null,bad:true}}
+}
+function loadRecords(){
+ const cur=readList(key);let list=[],legacy=false,corrupt=false;
+ if(cur.list)list=cur.list;
+ else if(cur.bad){corrupt=true;try{localStorage.setItem(corruptKey,cur.raw)}catch(e){}}
+ if(!list.length&&!corrupt){
+  for(const k of ['mmit_sem4_a1_attendance_v1','mmit_sem4_a1_attendance']){const o=readList(k);if(o.list&&o.list.length){list=o.list;legacy=true;break}}
+ }
+ const needs=legacy||list.some(r=>!r||typeof r!=='object'||!(Number(r.v)>=SCHEMA));
+ if(needs&&cur.raw!==null&&!legacy){try{if(localStorage.getItem(backupKey)===null)localStorage.setItem(backupKey,cur.raw)}catch(e){}}
+ const out=[];let fixed=0;
+ list.forEach(r=>{const n=normalizeRecord(r);if(n){out.push(n.rec);if(n.fixed)fixed++}});
+ return{records:out,fixed,needs,legacy,corrupt};
+}
+let records=[];let selectedDay=days[(new Date().getDay()+6)%7]||'Monday';
+const loaded=loadRecords();records=loaded.records;
+const save=()=>{try{localStorage.setItem(key,JSON.stringify(records));localStorage.setItem(schemaKey,String(SCHEMA));return true}catch(e){return false}};
+if(loaded.needs)save();
+$('subject').innerHTML=subjects.map((s,i)=>`<option value="${i}">${esc(s)}</option>`).join('');
+$('calcSubject').innerHTML=$('subject').innerHTML;
+$('date').value=today();
+// ---- Calculations (integer maths, exact at the 75% boundary) -----------------
+const validRecords=()=>records.filter(r=>Number.isInteger(r.subject)&&r.subject>=0&&r.subject<subjects.length);
+function stats(i,type='All'){
+ let a=0,t=0;
+ records.forEach(r=>{
+  if(r.subject!==i)return;
+  if(type!=='All'&&(r.type||'Lecture')!==type)return;
+  const q=sess(r);t+=q;if(r.present)a+=q;
+ });
+ return{a,t,p:t?100*a/t:0};
+}
+// meets 75%:  a/t >= 3/4   <=>  4a >= 3t
+const meets=s=>s.t>0&&4*s.a>=3*s.t;
+// most further misses m with a/(t+m) >= 3/4   <=>  m <= (4a-3t)/3
+const allowedMiss=s=>s.t?Math.max(0,Math.floor((4*s.a-3*s.t)/3)):0;
+// fewest consecutive attended n with (a+n)/(t+n) >= 3/4   <=>  n >= 3t-4a
+const neededAttend=s=>Math.max(0,3*s.t-4*s.a);
+function render(){
+ let a=0,t=0;validRecords().forEach(r=>{const q=sess(r);t+=q;if(r.present)a+=q});
+ const p=t?100*a/t:0,ok=t>0&&4*a>=3*t;
+ $('overall').textContent=p.toFixed(1)+'%';$('attended').textContent=a;$('conducted').textContent=t;$('overallBar').style.width=Math.min(100,p)+'%';
+ $('overallMsg').textContent=!t?'Record your first class to begin tracking.':ok?'You are at or above the 75% overall target.':'Overall attendance is below 75%. Keep attending upcoming classes.';
+ $('overallMsg').className='note '+(ok?'good':'warn');
+ $('reports').innerHTML=subjects.map((s,i)=>{
+  let x=stats(i,'All'),l=stats(i,'Lecture'),pr=stats(i,'Practical'),tu=stats(i,'Tutorial'),filter=$('filter').value;
+  if(filter==='low'&&(!x.t||meets(x))||filter==='ok'&&(!x.t||!meets(x)))return '';
+  const part=(name,z)=>z.t?`<div class="mini"><b>${name}</b><div>${z.a} / ${z.t} attended · ${z.p.toFixed(1)}%</div><div class="big ${meets(z)?'good':'warn'}">${meets(z)?`Can miss ${allowedMiss(z)}`:`Need to attend ${neededAttend(z)}`}</div><div class="note">${meets(z)?'additional sessions while staying at 75% or above':'consecutive sessions to reach 75%'}</div></div>`:`<div class="mini"><b>${name}</b><div class="note">No records yet</div></div>`;
+  return `<div class="subject"><div class="row"><b>${esc(s)}</b><b>${x.t?x.p.toFixed(1)+'%':'—'}</b></div><div class="bar"><i style="width:${Math.min(100,x.p)}%;background:${meets(x)?'var(--green)':'#d58b38'}"></i></div><div class="note">${x.a} / ${x.t} total sessions attended</div><div class="split">${part('Lectures',l)}${part('Practicals',pr)}${tu.t?part('Tutorials',tu):''}</div>${x.t?`<p class="note" style="margin-bottom:0">Combined subject attendance: ${x.p.toFixed(1)}%. ${meets(x)?`Combined calculation allows ${allowedMiss(x)} more recorded sessions.`:`Attend ${neededAttend(x)} consecutive combined sessions to reach 75%.`}</p>`:''}</div>`;
+ }).join('')||'<p class="muted">No subjects match this filter.</p>';
+ $('history').innerHTML=records.length?records.slice().reverse().slice(0,15).map(r=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><div><b>${esc(short[r.subject]||'Unknown')}</b><div class="note">${esc(r.date)} · ${esc(r.type||'Lecture')} · ${esc(r.period||'')} · ${sess(r)} session(s)</div></div><span class="${r.present?'good':'warn'}">${r.present?'Present':'Absent'}</span></div>`).join(''):'<p class="muted">No attendance records yet.</p>';
+ renderSchedule();
+}
+function renderSchedule(){
+ $('days').innerHTML=days.map(d=>`<button data-day="${d}" class="${d===selectedDay?'chosen':''}">${d.slice(0,3)}</button>`).join('');
+ $('days').querySelectorAll('button').forEach(b=>b.onclick=()=>{selectedDay=b.dataset.day;renderSchedule()});
+ const list=slots[selectedDay]||[],dateFor=dateForDay(selectedDay);
+ $('schedule').innerHTML=list.length?list.map((s,i)=>{
+  const si=subjectIndex(s[1]);
+  const existing=records.find(r=>r.date===dateFor&&r.subject===si&&r.period===s[0]&&(r.type||'Lecture')===s[2]);
+  return `<div class="slot ${existing?(existing.present?'done':'abs'):''}"><div class="row"><span class="time">${s[0]}</span><span class="note">${s[2]} · 1 session · ${prettyDate(dateFor)}</span></div><div class="sub">${s[1]}</div><div class="actions"><button class="yes" data-mark="p" data-i="${i}">Present</button><button class="no" data-mark="a" data-i="${i}">Absent</button>${existing?`<span class="note">${existing.present?'✓ Present':'✕ Absent'} recorded</span>`:''}</div></div>`;
+ }).join(''):'<p class="muted">No classes are listed for this day in the supplied A1 timetable.</p>';
+ $('schedule').querySelectorAll('[data-mark]').forEach(b=>b.onclick=()=>{const s=list[Number(b.dataset.i)],si=subjectIndex(s[1]);addRecord(si,dateForDay(selectedDay),s[0],s[2],1,b.dataset.mark==='p',true);});
+}
+// replaceSlot=true (timetable taps): re-marking the same slot on the same date updates it instead of adding a duplicate.
+function addRecord(si,date,period,type,qty,present,replaceSlot){
+ if(si<0)return false;
+ if(date<START){$('formMsg').textContent='Please select 21 Dec 2026 or a later date.';return false;}
+ if(isTwoHourPractical(type,period))qty=1;
+ $('formMsg').textContent='';
+ if(replaceSlot)records=records.filter(r=>!(r.date===date&&r.subject===si&&r.period===period&&(r.type||'Lecture')===type));
+ records.push({subject:si,date,period,type,qty,present,id:Date.now()+Math.random(),v:SCHEMA});
+ const ok=save();render();
+ $('formMsg').textContent=ok?`Saved ${present?'Present':'Absent'} for ${short[si]} on ${prettyDate(date)}.`:`Recorded ${present?'Present':'Absent'} for ${short[si]}, but this browser blocked saving. Download a backup before closing the page.`;
+ return true;
+}
+function manual(p){
+ let q=Number($('qty').value),date=$('date').value,type=$('type').value,period=$('period').value.trim();
+ if(!Number.isInteger(q)||q<1||q>8||!date){$('formMsg').textContent='Enter a valid date and 1–8 sessions.';return;}
+ let note='';
+ if(isTwoHourPractical(type,period)&&q>1){q=1;$('qty').value=1;note=' A 2-hour practical counts as 1 session, so the number of sessions was set to 1.'}
+ if(addRecord(Number($('subject').value),date,period,type,q,p,false)&&note)$('formMsg').textContent+=note;
+}
+$('addPresent').onclick=()=>manual(true);$('addAbsent').onclick=()=>manual(false);$('filter').onchange=render;
+$('calculate').onclick=()=>{
+ let i=Number($('calcSubject').value),type=$('calcType').value,f=Math.max(0,Math.floor(Number($('future').value)||0));
+ let s=stats(i,type),label=type==='All'?'sessions':type.toLowerCase()+' sessions';
+ let after={a:s.a+f,t:s.t+f},futurePct=after.t?100*after.a/after.t:0;
+ let head,afterLine='';
+ if(!s.t){head=`<div class="big warn">No sessions recorded yet.</div>`}
+ else{
+  head=`<div class="big ${meets(s)?'good':'warn'}">${meets(s)?`You can miss ${allowedMiss(s)} more ${label}.`:`You need to attend ${neededAttend(s)} consecutive ${label} to reach 75%.`}</div>`;
+  if(f>0)afterLine=`<div style="margin-top:6px">${meets(after)?`After attending those ${f}, you could then miss ${allowedMiss(after)} more ${label} and stay at or above 75%.`:`Even after attending those ${f}, you would still need ${neededAttend(after)} more consecutive ${label} to reach 75%.`}</div>`;
+ }
+ $('calcResult').innerHTML=`<div class="mini"><b>${esc(subjects[i])} · ${esc(type==='All'?'All class types':type)}</b><div>Current attendance: <strong>${s.t?s.p.toFixed(1)+'%':'No records yet'}</strong></div><div>Attended / conducted: <strong>${s.a} / ${s.t}</strong></div>${head}<div class="note">This calculation assumes no further absences. Each 2-hour practical counts as one session.</div><hr style="border:0;border-top:1px solid var(--line);margin:10px 0"><div>If you attend ${f} more ${label}, your projected attendance will be <strong>${futurePct.toFixed(1)}%</strong>.</div>${afterLine}</div>`;
+};
+function download(name,content,type){let blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+$('csv').onclick=()=>{let rows=[['Date','Subject','Class type','Period','Sessions','Status'],...records.map(r=>[r.date,subjects[r.subject]||'Unknown',r.type||'Lecture',r.period,sess(r),r.present?'Present':'Absent'])];download('semester4-a1-attendance.csv',rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv')};
+$('backup').onclick=()=>download('semester4-a1-backup.json',JSON.stringify(records,null,2),'application/json');
+$('restore').onclick=()=>$('backupFile').click();
+$('backupFile').onchange=async e=>{
+ let f=e.target.files[0];if(!f)return;
+ try{
+  let data=JSON.parse(await f.text());
+  if(!Array.isArray(data)||data.some(r=>!r||typeof r!=='object'||subjectFrom(r.subject)<0||!typeFrom(r.type)))throw Error();
+  const norm=data.map(normalizeRecord),fixed=norm.filter(n=>n.fixed).length;
+  if(confirm('Replace current attendance with this backup?')){
+   try{localStorage.setItem(restoreKey,JSON.stringify(records))}catch(_){}
+   records=norm.map(n=>n.rec);save();render();
+   $('formMsg').textContent=`Backup restored (${records.length} records).`+(fixed?` ${fixed} older 2-hour practical record(s) were updated to count as 1 session.`:'');
+  }
+ }catch(err){alert('This backup file is not valid.');}
+ e.target.value='';
+};
+render();
+if(loaded.corrupt)$('formMsg').textContent='Saved data could not be read, so a copy was kept in this browser under a recovery key. Use Restore backup if you have a backup file.';
+else if(loaded.fixed)$('formMsg').textContent=`${loaded.fixed} older practical record(s) were updated so each 2-hour practical counts as 1 session.`;
+})();
+</script></body></html>
